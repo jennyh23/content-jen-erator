@@ -1,0 +1,2573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Content Jen-erator ⚡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Backgrounds */
+      --bg:       #F0EEF8;   /* lavender app bg */
+      --surface:  #EAE7F5;   /* sidebar */
+      --surface2: #E8E4F8;   /* hover states, input bg */
+      --card:     #FFFFFF;   /* white cards */
+
+      /* Borders */
+      --border:   #E2DFF0;   /* subtle lavender border */
+
+      /* Brand */
+      --accent:   #7C6EE8;   /* primary purple */
+      --accent2:  #9B8FF0;   /* mid purple */
+
+      /* Status / functional colors (kept for EDL waveform + badges) */
+      --green:    #22A06B;
+      --yellow:   #F5C842;
+      --red:      #E5484D;
+      --orange:   #F76808;
+
+      /* Text */
+      --text:     #1A1A1A;   /* near-black */
+      --muted:    #888888;   /* medium gray */
+      --label:    #555555;   /* secondary text */
+
+      /* Shadows */
+      --shadow-card:   0 2px 12px rgba(120, 100, 220, 0.08);
+      --shadow-sm:     0 1px 4px  rgba(0, 0, 0, 0.06);
+
+      /* Radius */
+      --radius-sm:   6px;
+      --radius-md:   12px;
+      --radius-lg:   16px;
+      --radius-xl:   20px;
+      --radius-full: 9999px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 240px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 0;
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+    }
+
+    .logo {
+      padding: 0 20px 28px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--text);
+    }
+
+    .logo span { color: var(--accent); }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      border-left: 3px solid transparent;
+      transition: all 0.15s;
+      border-radius: 0;
+    }
+
+    .nav-item:hover { color: var(--text); background: rgba(124,110,232,0.07); }
+    .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(124,110,232,0.09); font-weight: 600; }
+
+    .nav-icon { font-size: 17px; width: 22px; text-align: center; }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .user-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .user-handle { font-size: 11px; color: var(--muted); }
+
+    /* MAIN */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      padding: 32px 36px;
+      overflow-y: auto;
+      background: var(--bg);
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .page-sub { font-size: 13px; color: var(--muted); margin-top: 3px; font-weight: 400; }
+
+    /* BUTTONS — design system */
+    .btn {
+      background: #1A1A1A;   /* near-black primary CTA */
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { opacity: 0.82; }
+
+    .btn.secondary {
+      background: var(--surface2);
+      color: var(--accent);
+      border: none;
+      border-radius: var(--radius-full);
+    }
+
+    .btn.secondary:hover { background: #DDD8F5; opacity: 1; }
+    .btn.danger { background: var(--red); color: #fff; border-radius: var(--radius-md); }
+
+    /* CARDS */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* GRID */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+    /* STATS ROW */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .stat-value { font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+    .stat-delta { font-size: 12px; margin-top: 4px; }
+    .stat-delta.up { color: var(--green); }
+    .stat-delta.down { color: var(--red); }
+
+    /* TREND CARDS */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .section-title { font-size: 16px; font-weight: 700; }
+    .see-all { font-size: 13px; color: var(--accent); cursor: pointer; }
+
+    .trend-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .trend-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+
+    .trend-platform {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .trend-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; line-height: 1.4; }
+    .trend-meta { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+
+    .velocity {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .fit-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: rgba(61, 214, 140, 0.15);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .trend-angle { font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+    .trend-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .tag { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: var(--surface2); color: var(--muted); }
+
+    /* CAPTURE PAGE */
+    .capture-wrap { max-width: 680px; }
+
+    .capture-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .url-input-wrap {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .url-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .url-input:focus { border-color: var(--accent); }
+    .url-input::placeholder { color: var(--muted); }
+
+    .platforms { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .platform-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .platform-chip.active { border-color: var(--green); color: var(--green); }
+    .platform-chip.soon { color: var(--muted); }
+
+    /* STATUS INDICATOR */
+    .processing-status {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: none;
+    }
+
+    .processing-status.show { display: flex; align-items: center; gap: 14px; }
+
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .status-text { font-size: 14px; }
+    .status-step { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    /* RECENT BRIEFS */
+    .brief-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .brief-row:last-child { border-bottom: none; }
+
+    .brief-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .brief-info { flex: 1; }
+    .brief-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+    .brief-meta { font-size: 12px; color: var(--muted); }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .status-briefed { background: rgba(124, 92, 252, 0.2); color: var(--accent); }
+    .status-recording { background: rgba(245, 197, 66, 0.2); color: var(--yellow); }
+    .status-edit { background: rgba(252, 92, 124, 0.2); color: var(--accent2); }
+    .status-captioned { background: rgba(61, 214, 140, 0.15); color: var(--green); }
+    .status-published { background: rgba(61, 214, 140, 0.3); color: var(--green); }
+
+    /* KANBAN */
+    .kanban {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 16px;
+      align-items: flex-start;
+    }
+
+    .kanban-col {
+      min-width: 240px;
+      flex-shrink: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .col-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .col-count {
+      background: var(--surface2);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      color: var(--muted);
+    }
+
+    .task-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .task-card:hover { border-color: var(--accent); }
+
+    .task-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; line-height: 1.4; }
+    .task-source { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+
+    .task-footer { display: flex; align-items: center; justify-content: space-between; }
+    .task-deadline { font-size: 11px; color: var(--muted); }
+    .task-deadline.urgent { color: var(--red); }
+
+    .task-actions { display: flex; gap: 6px; }
+
+    .icon-btn {
+      background: var(--border);
+      border: none;
+      color: var(--muted);
+      width: 26px; height: 26px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover { background: var(--accent); color: #fff; }
+
+    /* SCRIPT MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(120,100,220,0.18);
+      width: 680px;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 32px;
+    }
+
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+    .modal-title { font-size: 20px; font-weight: 800; }
+    .modal-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; }
+
+    .script-section { margin-bottom: 20px; }
+    .script-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+
+    .hook-box {
+      background: linear-gradient(135deg, rgba(124,92,252,0.15), rgba(252,92,124,0.1));
+      border: 1px solid rgba(124,92,252,0.3);
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .script-line {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+    }
+
+    .line-text { font-size: 14px; line-height: 1.5; }
+    .line-shot { font-size: 11px; color: var(--accent); margin-top: 5px; }
+
+    .outro-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 14px;
+      font-style: italic;
+      color: var(--muted);
+    }
+
+    /* EDITOR PAGE */
+    /* ── EDITOR LAYOUT ──────────────────────────────────── */
+    .editor-body {
+      display: flex;
+      gap: 14px;
+      height: calc(100vh - 130px);
+      overflow: hidden;
+    }
+
+    .editor-left {
+      flex: 0 0 56%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .editor-right {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .transcript-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .transcript-header-title { font-size: 13px; font-weight: 700; }
+
+    .transcript-stats { font-size: 11px; color: var(--muted); }
+
+    .transcript-filter {
+      display: flex;
+      gap: 6px;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .filter-btn {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn.active { background: var(--surface2); color: var(--text); border-color: var(--accent); }
+
+    .transcript-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+    }
+
+    /* ── SENTENCES ──────────────────────────────────────── */
+    .sentence {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      position: relative;
+    }
+    .sentence:hover { background: var(--surface2); }
+    .sentence.keep { border-color: transparent; }
+    .sentence.remove { background: rgba(252,92,92,0.05); border-color: rgba(252,92,92,0.15); }
+    .sentence.locked { outline: 2px solid #2D7DD2; }
+
+    .sentence-words { font-size: 14px; line-height: 1.9; }
+
+    .sentence-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    .sentence-ts {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.3px;
+    }
+
+    .sentence-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.2px;
+    }
+    .sentence-badge.keep   { background: rgba(34,160,107,0.12); color: var(--green); }
+    .sentence-badge.repeat { background: rgba(229,72,77,0.12);  color: var(--red);   }
+    .sentence-badge.silence{ background: rgba(255,160,50,0.15); color: #e08000;      }
+    .sentence-badge.filler { background: rgba(245,200,66,0.15); color: #b09000;      }
+    .sentence-badge.locked { background: rgba(45,125,210,0.15); color: #2D7DD2;      }
+
+    .sentence-reason { font-size: 11px; color: var(--muted); }
+
+    /* ── WORDS ──────────────────────────────────────────── */
+    .word {
+      display: inline;
+      padding: 1px 2px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .word:hover { background: rgba(124,92,252,0.15); }
+
+    /* Removed: repeated take → red strikethrough */
+    .word.repeat-take {
+      color: #BBBBBB;
+      text-decoration: line-through;
+      text-decoration-color: #FF5C5C;
+      text-decoration-thickness: 2px;
+    }
+
+    /* Removed: filler → yellow strikethrough */
+    .word.filler {
+      color: #CCCCCC;
+      text-decoration: line-through;
+      text-decoration-color: #DDAA00;
+      text-decoration-thickness: 2px;
+    }
+
+    /* Currently playing — yellow highlight */
+    .word.playing { background: #FFE066; color: #1A1A1A; border-radius: 3px; }
+    .word.locked  { outline: 2px dashed #5E4EE8; outline-offset: 1px; border-radius: 3px; }
+
+    /* ── CLEAN PREVIEW ───────────────────────────────────── */
+    .clean-preview {
+      background: rgba(34,160,107,0.06);
+      border: 1px solid rgba(34,160,107,0.2);
+      border-radius: 10px;
+      padding: 12px 14px;
+      flex-shrink: 0;
+      display: none;
+    }
+    .clean-preview-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--green);
+      margin-bottom: 6px;
+    }
+    .clean-preview-text {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    /* ── VIDEO PREVIEW ──────────────────────────────────── */
+    .video-preview {
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .video-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+    }
+
+    .video-title {
+      position: absolute;
+      top: 10px; left: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(0,0,0,0.7);
+      padding: 3px 9px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .video-controls {
+      position: absolute;
+      bottom: 12px;
+      left: 12px; right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .playhead {
+      flex: 1;
+      height: 4px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 2px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .playhead-fill {
+      height: 100%;
+      background: #fff;
+      border-radius: 2px;
+      width: 0%;
+      pointer-events: none;
+    }
+
+    .time-label { font-size: 11px; color: rgba(255,255,255,0.7); }
+
+    /* ── WAVEFORM ───────────────────────────────────────── */
+    .waveform-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      flex-shrink: 0;
+    }
+
+    .waveform-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      width: 8px; height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+      margin-right: 3px;
+      vertical-align: middle;
+    }
+
+    .waveform-wrap { position: relative; }
+
+    .waveform-tooltip {
+      position: absolute;
+      top: -36px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 11px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 10;
+      transform: translateX(-50%);
+    }
+
+    .editor-toolbar {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .editor-toolbar select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* ── CAPTION ────────────────────────────────────────── */
+    .caption-overlay {
+      position: absolute;
+      bottom: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    /* CAPTION STYLES */
+    .caption-overlay {
+      position: absolute;
+      bottom: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .caption-text {
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .caption-text .highlight { color: var(--accent); }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* NOTIFICATION BADGE */
+    .badge {
+      background: var(--accent2);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 8px;
+      margin-left: auto;
+    }
+
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">⚡ Content <span>Jen-erator</span></div>
+
+  <div class="nav-item active" onclick="showPage('dashboard', this)">
+    <span class="nav-icon">📊</span> Dashboard
+  </div>
+  <div class="nav-item" onclick="showPage('capture', this)">
+    <span class="nav-icon">🔗</span> Capture
+    <span class="badge">2</span>
+  </div>
+  <div class="nav-item" onclick="showPage('tasks', this)">
+    <span class="nav-icon">🎬</span> Tasks
+  </div>
+  <div class="nav-item" onclick="showPage('trends', this)">
+    <span class="nav-icon">📈</span> Trends
+  </div>
+  <div class="nav-item" onclick="showPage('editor', this)">
+    <span class="nav-icon">✂️</span> Editor
+  </div>
+  <div class="nav-item" onclick="showPage('voice', this)">
+    <span class="nav-icon">🎙️</span> Voice Profile
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="user-pill">
+      <div class="avatar">JH</div>
+      <div>
+        <div class="user-name">Jenny H.</div>
+        <div class="user-handle">@jennyhuynh</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Good morning, Jenny ☀️</div>
+        <div class="page-sub">You have 3 tasks ready to record. Let's go.</div>
+      </div>
+      <button class="btn" onclick="showPage('capture', document.querySelector('[onclick*=capture]'))">+ Capture Link</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Published this week</div>
+        <div class="stat-value">4</div>
+        <div class="stat-delta up">↑ 2 vs last week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Briefs in queue</div>
+        <div class="stat-value">7</div>
+        <div class="stat-delta up">Ready to record</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Edit acceptance</div>
+        <div class="stat-value">82%</div>
+        <div class="stat-delta up">↑ Above target</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Time saved avg</div>
+        <div class="stat-value">2.4h</div>
+        <div class="stat-delta up">Per video</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 28px;">
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">🔥 Today's Top Trends</div>
+          <span class="see-all" onclick="showPage('trends', document.querySelector('[onclick*=trends]'))">See all →</span>
+        </div>
+        <div class="trend-card" style="margin-bottom: 12px;" onclick="openScriptModal()">
+          <div class="trend-platform">📱 TikTok</div>
+          <div class="trend-title">"POV you finally automated your content workflow"</div>
+          <div class="trend-meta">
+            <span class="velocity">↑ +340% in 48hrs</span>
+            <span class="fit-badge">✅ High fit</span>
+          </div>
+          <div class="trend-angle">Angle: Apply to productivity / creator stack niche</div>
+          <div class="trend-actions">
+            <span class="tag">storytime</span>
+            <span class="tag">transformation</span>
+          </div>
+        </div>
+        <div class="trend-card">
+          <div class="trend-platform">📸 Instagram</div>
+          <div class="trend-title">"5 AI tools that replaced my entire team"</div>
+          <div class="trend-meta">
+            <span class="velocity">↑ +180% in 24hrs</span>
+            <span class="fit-badge">✅ High fit</span>
+          </div>
+          <div class="trend-angle">Angle: Your creator workflow toolkit</div>
+          <div class="trend-actions">
+            <span class="tag">list</span>
+            <span class="tag">curiosity gap</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">🎬 Recent Tasks</div>
+          <span class="see-all" onclick="showPage('tasks', document.querySelector('[onclick*=tasks]'))">Kanban →</span>
+        </div>
+        <div class="brief-row" onclick="openScriptModal()">
+          <div class="brief-icon">🎯</div>
+          <div class="brief-info">
+            <div class="brief-title">How to build a content flywheel</div>
+            <div class="brief-meta">from @alexhormozi · 2h ago</div>
+          </div>
+          <span class="status-pill status-recording">Recording</span>
+        </div>
+        <div class="brief-row" onclick="openScriptModal()">
+          <div class="brief-icon">🧠</div>
+          <div class="brief-info">
+            <div class="brief-title">Why most creators quit at 1k followers</div>
+            <div class="brief-meta">from @garyvee · 5h ago</div>
+          </div>
+          <span class="status-pill status-edit">In Edit</span>
+        </div>
+        <div class="brief-row" onclick="openScriptModal()">
+          <div class="brief-icon">💡</div>
+          <div class="brief-info">
+            <div class="brief-title">My morning routine as a full-time creator</div>
+            <div class="brief-meta">from @mkbhd · Yesterday</div>
+          </div>
+          <span class="status-pill status-captioned">Captioned</span>
+        </div>
+        <div class="brief-row">
+          <div class="brief-icon">🚀</div>
+          <div class="brief-info">
+            <div class="brief-title">3 hooks that doubled my engagement</div>
+            <div class="brief-meta">from @levelsio · 2 days ago</div>
+          </div>
+          <span class="status-pill status-published">Published</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAPTURE PAGE -->
+  <div class="page" id="page-capture">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Capture Content</div>
+        <div class="page-sub">Paste a link — AI handles the rest in under 60 seconds</div>
+      </div>
+    </div>
+
+    <div class="capture-wrap">
+      <div class="capture-box">
+        <div class="script-label" style="margin-bottom: 12px;">Paste a URL to analyze</div>
+        <div class="url-input-wrap">
+          <input
+            class="url-input"
+            id="urlInput"
+            type="url"
+            placeholder="https://www.tiktok.com/@username/video/..."
+          />
+          <button class="btn" onclick="simulateCapture()">⚡ Analyze</button>
+        </div>
+
+        <div class="platforms">
+          <span class="platform-chip active">✅ TikTok</span>
+          <span class="platform-chip active">✅ Instagram</span>
+          <span class="platform-chip active">✅ YouTube Shorts</span>
+          <span class="platform-chip active">✅ Twitter / X</span>
+          <span class="platform-chip soon">🔜 Pinterest</span>
+          <span class="platform-chip soon">🔜 LinkedIn</span>
+        </div>
+      </div>
+
+      <div class="processing-status" id="processingStatus">
+        <div class="spinner"></div>
+        <div>
+          <div class="status-text" id="statusText">Downloading media...</div>
+          <div class="status-step" id="statusStep">Step 1 of 4</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-header">
+        <div class="section-title">📥 iMessage Inbox</div>
+        <span class="status-pill status-briefed" style="font-size: 12px;">2 new</span>
+      </div>
+      <div class="card">
+        <div class="brief-row" onclick="openScriptModal()">
+          <div class="brief-icon">💬</div>
+          <div class="brief-info">
+            <div class="brief-title">tiktok.com/@creator/video/739482...</div>
+            <div class="brief-meta">Received via iMessage · 10 min ago · Brief ready ✅</div>
+          </div>
+          <button class="btn" style="font-size: 12px; padding: 7px 12px;" onclick="openScriptModal()">View Script</button>
+        </div>
+        <div class="brief-row">
+          <div class="brief-icon">💬</div>
+          <div class="brief-info">
+            <div class="brief-title">instagram.com/reel/Abc123xYz/</div>
+            <div class="brief-meta">Received via iMessage · 28 min ago · Brief ready ✅</div>
+          </div>
+          <button class="btn" style="font-size: 12px; padding: 7px 12px;">View Script</button>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px; background: var(--card); border: 1px dashed var(--border); border-radius: 14px; padding: 20px; text-align: center; color: var(--muted);">
+        <div style="font-size: 24px; margin-bottom: 8px;">📱</div>
+        <div style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">Your Content Jen-erator Number</div>
+        <div style="font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: 1px;">+1 (555) 000-JEN</div>
+        <div style="font-size: 13px; margin-top: 6px;">Save this as "Content Jen-erator" — text any link to capture it instantly</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASKS (KANBAN) -->
+  <div class="page" id="page-tasks">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Task Board</div>
+        <div class="page-sub">7 active tasks across all stages</div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn secondary">☰ List</button>
+        <button class="btn">+ New Task</button>
+      </div>
+    </div>
+
+    <div class="kanban">
+      <!-- BRIEFED -->
+      <div class="kanban-col">
+        <div class="col-header">
+          <span class="col-title" style="color: var(--accent);">📝 Briefed</span>
+          <span class="col-count">3</span>
+        </div>
+        <div class="task-card" onclick="openScriptModal()">
+          <div class="task-title">How to build a content flywheel in 30 days</div>
+          <div class="task-source">from @alexhormozi · TikTok</div>
+          <div class="task-footer">
+            <span class="task-deadline urgent">Due today</span>
+            <div class="task-actions">
+              <button class="icon-btn" title="View Script">📄</button>
+              <button class="icon-btn" title="Upload Video">📁</button>
+            </div>
+          </div>
+        </div>
+        <div class="task-card" onclick="openScriptModal()">
+          <div class="task-title">5 things I wish I knew before 10k followers</div>
+          <div class="task-source">from @levelsio · Instagram</div>
+          <div class="task-footer">
+            <span class="task-deadline">Due tomorrow</span>
+            <div class="task-actions">
+              <button class="icon-btn">📄</button>
+              <button class="icon-btn">📁</button>
+            </div>
+          </div>
+        </div>
+        <div class="task-card" onclick="openScriptModal()">
+          <div class="task-title">Why short-form beats long-form for new creators</div>
+          <div class="task-source">from @mkbhd · YouTube Shorts</div>
+          <div class="task-footer">
+            <span class="task-deadline">In 3 days</span>
+            <div class="task-actions">
+              <button class="icon-btn">📄</button>
+              <button class="icon-btn">📁</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECORDING -->
+      <div class="kanban-col">
+        <div class="col-header">
+          <span class="col-title" style="color: var(--yellow);">🎙️ Recording</span>
+          <span class="col-count">2</span>
+        </div>
+        <div class="task-card">
+          <div class="task-title">My creator morning routine (no alarm, no chaos)</div>
+          <div class="task-source">from @garyvee · TikTok</div>
+          <div class="task-footer">
+            <span class="task-deadline urgent">⚠️ 18h overdue</span>
+            <div class="task-actions">
+              <button class="icon-btn">📄</button>
+              <button class="icon-btn">📁</button>
+            </div>
+          </div>
+        </div>
+        <div class="task-card">
+          <div class="task-title">The mindset shift that changed my posting consistency</div>
+          <div class="task-source">from @navikant · Twitter/X</div>
+          <div class="task-footer">
+            <span class="task-deadline">Due today</span>
+            <div class="task-actions">
+              <button class="icon-btn">📄</button>
+              <button class="icon-btn">📁</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IN EDIT -->
+      <div class="kanban-col">
+        <div class="col-header">
+          <span class="col-title" style="color: var(--accent2);">✂️ In Edit</span>
+          <span class="col-count">1</span>
+        </div>
+        <div class="task-card" onclick="showPage('editor', document.querySelector('[onclick*=editor]'))">
+          <div class="task-title">Why most creators quit at 1k followers</div>
+          <div class="task-source">from @garyvee · TikTok</div>
+          <div style="margin: 10px 0;">
+            <div style="font-size: 11px; color: var(--muted); margin-bottom: 4px;">Auto-edit progress</div>
+            <div style="height: 4px; background: var(--border); border-radius: 2px;">
+              <div style="height: 100%; width: 78%; background: var(--accent2); border-radius: 2px;"></div>
+            </div>
+            <div style="font-size: 11px; color: var(--muted); margin-top: 3px;">78% — removing fillers...</div>
+          </div>
+          <div class="task-footer">
+            <span class="task-deadline">~2 min left</span>
+            <div class="task-actions">
+              <button class="icon-btn">✂️</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CAPTIONED -->
+      <div class="kanban-col">
+        <div class="col-header">
+          <span class="col-title" style="color: var(--green);">💬 Captioned</span>
+          <span class="col-count">1</span>
+        </div>
+        <div class="task-card">
+          <div class="task-title">My morning routine as a full-time creator</div>
+          <div class="task-source">from @mkbhd · YouTube Shorts</div>
+          <div class="task-footer">
+            <span class="task-deadline">Ready to publish</span>
+            <div class="task-actions">
+              <button class="icon-btn">👁️</button>
+              <button class="icon-btn">🚀</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PUBLISHED -->
+      <div class="kanban-col">
+        <div class="col-header">
+          <span class="col-title" style="color: var(--green);">✅ Published</span>
+          <span class="col-count">4</span>
+        </div>
+        <div class="task-card">
+          <div class="task-title">3 hooks that doubled my engagement</div>
+          <div class="task-source">Published 2 days ago</div>
+          <div style="font-size: 12px; color: var(--green); margin-top: 8px;">📊 12.4k views · 8.2% ER</div>
+        </div>
+        <div class="task-card">
+          <div class="task-title">How I batch-record 10 videos in one day</div>
+          <div class="task-source">Published 4 days ago</div>
+          <div style="font-size: 12px; color: var(--green); margin-top: 8px;">📊 8.1k views · 6.7% ER</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRENDS PAGE -->
+  <div class="page" id="page-trends">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Trend Digest 📈</div>
+        <div class="page-sub">Updated every 6 hours · Last refresh 43 min ago</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn secondary">🎯 Niche</button>
+        <button class="btn secondary">🔥 Velocity</button>
+        <button class="btn secondary">📱 Platform</button>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="trend-card" onclick="openScriptModal()">
+        <div class="trend-platform">📱 TikTok</div>
+        <div class="trend-title">"POV you finally automated your content workflow"</div>
+        <div class="trend-meta">
+          <span class="velocity">↑ +340% in 48hrs</span>
+          <span class="fit-badge">✅ High fit</span>
+        </div>
+        <div class="trend-angle">Angle: Apply to productivity / creator stack niche</div>
+        <div class="trend-actions">
+          <span class="tag">storytime</span>
+          <span class="tag">transformation</span>
+        </div>
+        <button class="btn" style="width:100%; margin-top: 12px; font-size: 13px;" onclick="event.stopPropagation(); openScriptModal()">⚡ Generate Script</button>
+      </div>
+
+      <div class="trend-card">
+        <div class="trend-platform">📸 Instagram</div>
+        <div class="trend-title">"5 AI tools that replaced my entire team"</div>
+        <div class="trend-meta">
+          <span class="velocity">↑ +180% in 24hrs</span>
+          <span class="fit-badge">✅ High fit</span>
+        </div>
+        <div class="trend-angle">Angle: Your creator workflow toolkit</div>
+        <div class="trend-actions">
+          <span class="tag">list</span>
+          <span class="tag">curiosity gap</span>
+        </div>
+        <button class="btn" style="width:100%; margin-top: 12px; font-size: 13px;">⚡ Generate Script</button>
+      </div>
+
+      <div class="trend-card">
+        <div class="trend-platform">▶️ YouTube Shorts</div>
+        <div class="trend-title">"I posted every day for 30 days — here's what happened"</div>
+        <div class="trend-meta">
+          <span class="velocity">↑ +95% in 72hrs</span>
+          <span class="fit-badge">✅ High fit</span>
+        </div>
+        <div class="trend-angle">Angle: Your 30-day posting experiment</div>
+        <div class="trend-actions">
+          <span class="tag">challenge</span>
+          <span class="tag">social proof</span>
+        </div>
+        <button class="btn" style="width:100%; margin-top: 12px; font-size: 13px;">⚡ Generate Script</button>
+      </div>
+
+      <div class="trend-card">
+        <div class="trend-platform">🐦 Twitter / X</div>
+        <div class="trend-title">"Unpopular opinion: you don't need 10k to monetize"</div>
+        <div class="trend-meta">
+          <span class="velocity">↑ +220% in 36hrs</span>
+          <span class="fit-badge" style="background: rgba(245,197,66,0.15); color: var(--yellow);">⚠️ Medium fit</span>
+        </div>
+        <div class="trend-angle">Angle: Monetization before big numbers</div>
+        <div class="trend-actions">
+          <span class="tag">controversy</span>
+          <span class="tag">reaction</span>
+        </div>
+        <button class="btn" style="width:100%; margin-top: 12px; font-size: 13px;">⚡ Generate Script</button>
+      </div>
+
+      <div class="trend-card">
+        <div class="trend-platform">📱 TikTok</div>
+        <div class="trend-title">"Here's what your algorithm actually wants to see"</div>
+        <div class="trend-meta">
+          <span class="velocity">↑ +145% in 48hrs</span>
+          <span class="fit-badge">✅ High fit</span>
+        </div>
+        <div class="trend-angle">Angle: Behind-the-scenes algorithm breakdown</div>
+        <div class="trend-actions">
+          <span class="tag">tutorial</span>
+          <span class="tag">fear of missing out</span>
+        </div>
+        <button class="btn" style="width:100%; margin-top: 12px; font-size: 13px;">⚡ Generate Script</button>
+      </div>
+
+      <div class="trend-card">
+        <div class="trend-platform">📸 Instagram</div>
+        <div class="trend-title">"Day in the life of a creator with 0 burnout"</div>
+        <div class="trend-meta">
+          <span class="velocity">↑ +88% in 48hrs</span>
+          <span class="fit-badge">✅ High fit</span>
+        </div>
+        <div class="trend-angle">Angle: Your sustainable creator schedule</div>
+        <div class="trend-actions">
+          <span class="tag">POV</span>
+          <span class="tag">relatability</span>
+        </div>
+        <button class="btn" style="width:100%; margin-top: 12px; font-size: 13px;">⚡ Generate Script</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDITOR PAGE -->
+  <div class="page" id="page-editor">
+    <!-- Top bar -->
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+      <div>
+        <div class="page-title" style="font-size:20px;">✂️ Video Editor</div>
+        <div class="page-sub" id="editorProjectTitle">No video loaded</div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn secondary" onclick="undoEdit()" id="undoBtn" title="Undo (Cmd+Z)" style="opacity:0.4;">↺ Undo</button>
+        <button class="btn secondary" onclick="redoEdit()" id="redoBtn" title="Redo (Cmd+Shift+Z)" style="opacity:0.4;">↻ Redo</button>
+        <button class="btn secondary" onclick="resetEdl()">🔄 Reset</button>
+        <button class="btn" onclick="exportEdl()">Export ▶</button>
+      </div>
+    </div>
+
+    <!-- Split body -->
+    <div class="editor-body">
+
+      <!-- LEFT: video + waveform -->
+      <div class="editor-left">
+
+        <!-- Video -->
+        <div class="video-preview" id="videoPreviewBox">
+          <div id="editorEmptyState" style="display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--muted);">
+            <div style="font-size:40px;">🎬</div>
+            <div style="font-size:14px;font-weight:600;">No video loaded</div>
+            <div style="font-size:12px;text-align:center;">Upload from the script modal or browse below</div>
+            <label style="cursor:pointer;">
+              <input type="file" id="editorFileInput" accept="video/*" style="display:none" onchange="loadVideoFromInput(this)" />
+              <span class="btn" style="display:inline-block;margin-top:4px;">📁 Browse file</span>
+            </label>
+          </div>
+
+          <video id="editorVideo" style="display:none;width:100%;height:100%;object-fit:contain;border-radius:14px;" playsinline onclick="togglePlay()"></video>
+
+          <div id="videoOverlay" style="display:none;position:absolute;inset:0;pointer-events:none;">
+            <div id="videoTitleBar" class="video-title"></div>
+            <div class="caption-overlay"><div class="caption-text" id="captionText"></div></div>
+            <div class="video-controls" style="pointer-events:all;">
+              <button id="playPauseBtn" onclick="togglePlay()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;padding:0 2px;">▶</button>
+              <span class="time-label" id="currentTimeLabel">0:00</span>
+              <div class="playhead" id="playheadEl" onclick="seekVideo(event)">
+                <div class="playhead-fill" id="playheadFill"></div>
+              </div>
+              <span class="time-label" id="durationLabel">0:00</span>
+            </div>
+          </div>
+
+          <div id="autoEditOverlay" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.8);border-radius:14px;flex-direction:column;align-items:center;justify-content:center;gap:14px;">
+            <div class="spinner" style="width:32px;height:32px;border-width:3px;"></div>
+            <div style="font-size:14px;font-weight:700;" id="autoEditStepText">Analyzing...</div>
+            <div style="width:220px;height:4px;background:var(--border);border-radius:2px;">
+              <div id="autoEditBar" style="height:100%;width:0%;background:var(--accent);border-radius:2px;transition:width 0.35s;"></div>
+            </div>
+            <div style="font-size:12px;color:var(--muted);" id="autoEditPct">0%</div>
+          </div>
+        </div>
+
+        <!-- Waveform -->
+        <div class="waveform-section">
+          <div class="waveform-legend">
+            <span><span class="legend-dot" style="background:var(--green);"></span>Keep</span>
+            <span><span class="legend-dot" style="background:var(--red);"></span>Repeated take</span>
+            <span><span class="legend-dot" style="background:#ffa032;"></span>Silence</span>
+            <span><span class="legend-dot" style="background:var(--yellow);"></span>Filler</span>
+            <span><span class="legend-dot" style="background:#5c90fc;"></span>Manual cut</span>
+          </div>
+          <div class="waveform-wrap">
+            <canvas id="waveformCanvas" style="width:100%;height:64px;border-radius:8px;cursor:crosshair;display:block;"
+              onclick="seekFromWaveform(event)"
+              onmousemove="waveformHover(event)"
+              onmouseleave="hideWaveformTooltip()">
+            </canvas>
+            <div id="waveformTooltip" class="waveform-tooltip" style="display:none;"></div>
+          </div>
+          <div class="editor-toolbar">
+            <button class="btn" onclick="runAutoEdit()">⚡ Auto-Edit</button>
+            <button class="btn secondary" onclick="addManualCut()">✂️ Add Cut</button>
+            <button class="btn secondary" onclick="restoreAllCuts()">↩ Restore All</button>
+            <select id="showFilter" onchange="applyTranscriptFilter(this.value)">
+              <option value="all">Show: All</option>
+              <option value="removed">Show: Removed Only</option>
+              <option value="keep">Show: Keep Only</option>
+            </select>
+            <div id="edlStats" style="margin-left:auto;font-size:12px;color:var(--muted);align-self:center;"></div>
+          </div>
+        </div>
+
+        <!-- Clean Preview -->
+        <div class="clean-preview" id="cleanPreview">
+          <div class="clean-preview-label">✅ Clean preview — what your video will say</div>
+          <div class="clean-preview-text" id="cleanPreviewText"></div>
+        </div>
+
+      </div><!-- /editor-left -->
+
+      <!-- RIGHT: transcript -->
+      <div class="editor-right">
+        <div class="transcript-header">
+          <span class="transcript-header-title">Transcript</span>
+          <span class="transcript-stats" id="transcriptStats">—</span>
+        </div>
+        <div class="transcript-filter">
+          <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+          <button class="filter-btn" onclick="setFilter('remove',this)">Removed</button>
+          <button class="filter-btn" onclick="setFilter('keep',this)">Kept</button>
+        </div>
+        <div class="transcript-body" id="transcriptEl">
+          <div style="color:var(--muted);font-size:13px;padding:8px 0;">
+            Press play after uploading your video — transcript appears here in real time.<br><br>
+            <strong>How it works:</strong> Words appear as you speak. Fillers are auto-flagged. When you repeat a line, the old take is struck through and the new one is kept. Click any sentence to toggle it.
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /editor-body -->
+  </div>
+
+  <!-- VOICE PROFILE PAGE -->
+  <div class="page" id="page-voice">
+    <div class="topbar">
+      <div>
+        <div class="page-title">🎙️ Voice Profile</div>
+        <div class="page-sub">Your AI scriptwriting identity — used in every remix</div>
+      </div>
+      <button class="btn">Save Changes</button>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title" style="margin-bottom: 16px;">Tone & Style</div>
+        <div style="margin-bottom: 14px;">
+          <div class="script-label" style="margin-bottom: 6px;">Tone</div>
+          <input class="url-input" value="Energetic and direct, occasional dry humor" style="width: 100%;" />
+        </div>
+        <div style="margin-bottom: 14px;">
+          <div class="script-label" style="margin-bottom: 6px;">Pace</div>
+          <div style="display: flex; gap: 8px;">
+            <span class="platform-chip active" style="cursor: pointer;">Short & Punchy</span>
+            <span class="platform-chip" style="cursor: pointer;">Balanced</span>
+            <span class="platform-chip" style="cursor: pointer;">Long-form</span>
+          </div>
+        </div>
+        <div>
+          <div class="script-label" style="margin-bottom: 8px;">Signature Phrases</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <span class="tag" style="padding: 5px 10px; cursor: pointer;">no cap ✕</span>
+            <span class="tag" style="padding: 5px 10px; cursor: pointer;">let's get into it ✕</span>
+            <span class="tag" style="padding: 5px 10px; cursor: pointer;">here's the thing ✕</span>
+            <span class="tag" style="padding: 5px 10px; cursor: pointer;">actually game-changing ✕</span>
+            <span class="tag" style="padding: 5px 10px; cursor: pointer; border: 1px dashed var(--accent); color: var(--accent);">+ Add phrase</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-bottom: 16px;">Audience</div>
+        <div style="margin-bottom: 14px;">
+          <div class="script-label" style="margin-bottom: 6px;">Age Range</div>
+          <input class="url-input" value="18–30" style="width: 100%;" />
+        </div>
+        <div style="margin-bottom: 14px;">
+          <div class="script-label" style="margin-bottom: 8px;">Pain Points</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <span class="tag" style="padding: 5px 10px;">Don't know where to start ✕</span>
+            <span class="tag" style="padding: 5px 10px;">Feel behind other creators ✕</span>
+            <span class="tag" style="padding: 5px 10px; border: 1px dashed var(--accent); color: var(--accent); cursor: pointer;">+ Add</span>
+          </div>
+        </div>
+        <div>
+          <div class="script-label" style="margin-bottom: 8px;">Goals</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <span class="tag" style="padding: 5px 10px;">Grow to 10k followers ✕</span>
+            <span class="tag" style="padding: 5px 10px;">Monetize their content ✕</span>
+            <span class="tag" style="padding: 5px 10px; border: 1px dashed var(--accent); color: var(--accent); cursor: pointer;">+ Add</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-bottom: 16px;">Content Pillars</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <span class="platform-chip active">Content creation tips</span>
+          <span class="platform-chip active">Personal branding</span>
+          <span class="platform-chip active">Productivity for creators</span>
+          <span class="platform-chip active">Mindset</span>
+          <span class="platform-chip" style="border-color: var(--accent); color: var(--accent); cursor: pointer;">+ Add pillar</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-bottom: 16px;">Never Include</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+          <span class="tag" style="padding: 5px 10px; background: rgba(252,92,92,0.1); color: var(--red);">Political topics ✕</span>
+          <span class="tag" style="padding: 5px 10px; background: rgba(252,92,92,0.1); color: var(--red);">Requires disclaimers ✕</span>
+          <span class="tag" style="padding: 5px 10px; background: rgba(252,92,92,0.1); color: var(--red);">Corporate language ✕</span>
+          <span class="tag" style="padding: 5px 10px; border: 1px dashed var(--red); color: var(--red); cursor: pointer;">+ Add restriction</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- SCRIPT MODAL -->
+<div class="modal-overlay" id="scriptModal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">🎯 AI Script — Ready to Record</div>
+        <div class="modal-sub">Remixed from @alexhormozi · TikTok · Estimated 47s</div>
+      </div>
+      <button class="close-btn" onclick="closeModalBtn()">✕</button>
+    </div>
+
+    <div class="script-section">
+      <div class="script-label">Hook</div>
+      <div class="hook-box">Here's the real reason most creators burn out before they ever blow up — and no cap, it's not what you think.</div>
+    </div>
+
+    <div class="script-section">
+      <div class="script-label">Script Lines</div>
+      <div class="script-line">
+        <div class="line-text">Everybody talks about posting consistency. But actually game-changing creators aren't just posting more — they're building a content flywheel.</div>
+        <div class="line-shot">📸 Shot note: close-up on face, lean into camera on "flywheel"</div>
+      </div>
+      <div class="script-line">
+        <div class="line-text">Here's the thing — a flywheel means every piece of content feeds the next one. You're not starting from zero every time.</div>
+        <div class="line-shot">📸 Shot note: use hand gestures to show a spinning motion</div>
+      </div>
+      <div class="script-line">
+        <div class="line-text">Step one: pick three content pillars. Step two: repurpose each idea across formats. Step three: let your audience tell you what to double down on.</div>
+        <div class="line-shot">📸 Shot note: show fingers counting 1-2-3</div>
+      </div>
+      <div class="script-line">
+        <div class="line-text">I've been doing this for 60 days and let's get into it — my output tripled, my stress halved, and my engagement actually went up.</div>
+        <div class="line-shot">📸 Shot note: smile, nod, point to yourself</div>
+      </div>
+    </div>
+
+    <div class="script-section">
+      <div class="script-label">Outro</div>
+      <div class="outro-box">Follow for Part 2 where I break down the exact pillars I use — it's actually the most important decision you'll make as a creator.</div>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <div style="border: 2px dashed var(--border); border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: border-color 0.2s;" id="uploadZone"
+        onclick="document.getElementById('videoFileInput').click()"
+        ondragover="event.preventDefault(); this.style.borderColor='var(--accent)'"
+        ondragleave="this.style.borderColor=''"
+        ondrop="handleDrop(event)">
+        <input type="file" id="videoFileInput" accept="video/*" style="display:none" onchange="handleFileSelect(this)" />
+        <div id="uploadZoneContent">
+          <div style="font-size: 28px; margin-bottom: 8px;">📁</div>
+          <div style="font-size: 14px; font-weight: 600; margin-bottom: 4px;">Upload Raw Recording</div>
+          <div style="font-size: 12px; color: var(--muted);">Drag & drop or click to browse · MP4, MOV, M4V</div>
+        </div>
+      </div>
+
+      <div id="uploadProgress" style="display:none; margin-top: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+          <span id="uploadFileName" style="font-size: 13px; font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
+          <span id="uploadPct" style="font-size: 12px; color: var(--accent); font-weight: 700;">0%</span>
+        </div>
+        <div style="height: 4px; background: var(--border); border-radius: 2px;">
+          <div id="uploadBar" style="height: 100%; width: 0%; background: var(--accent); border-radius: 2px; transition: width 0.2s;"></div>
+        </div>
+        <div id="uploadStatus" style="font-size: 12px; color: var(--muted); margin-top: 6px;">Uploading...</div>
+      </div>
+
+      <div style="display: flex; gap: 8px; margin-top: 12px;">
+        <button class="btn secondary">📋 Copy Script</button>
+        <button class="btn secondary">🔄 Regenerate</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // NAV
+  function showPage(id, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    if (el) el.classList.add('active');
+  }
+
+  // MODAL
+  function openScriptModal() {
+    document.getElementById('scriptModal').classList.add('show');
+  }
+
+  function closeModalBtn() {
+    document.getElementById('scriptModal').classList.remove('show');
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('scriptModal')) {
+      closeModalBtn();
+    }
+  }
+
+  // CAPTURE SIMULATION
+  const steps = [
+    ['Downloading media...', 'Step 1 of 4'],
+    ['Transcribing audio with Whisper...', 'Step 2 of 4'],
+    ['Analyzing content structure...', 'Step 3 of 4'],
+    ['Generating remix script...', 'Step 4 of 4 — almost done!'],
+    ['✅ Brief ready! Script generated.', ''],
+  ];
+
+  function simulateCapture() {
+    const url = document.getElementById('urlInput').value;
+    if (!url) { document.getElementById('urlInput').style.borderColor = 'var(--red)'; return; }
+    document.getElementById('urlInput').style.borderColor = '';
+    const status = document.getElementById('processingStatus');
+    const textEl = document.getElementById('statusText');
+    const stepEl = document.getElementById('statusStep');
+    status.classList.add('show');
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i >= steps.length) { clearInterval(interval); return; }
+      textEl.textContent = steps[i][0];
+      stepEl.textContent = steps[i][1];
+      i++;
+      if (i === steps.length) {
+        setTimeout(() => {
+          status.classList.remove('show');
+          openScriptModal();
+        }, 1200);
+      }
+    }, 900);
+  }
+
+  // ── STATE ──────────────────────────────────────────────────────────
+  let currentFile    = null;
+  let audioDuration  = 0;
+  let waveformAmplitudes = [];
+  let recognition    = null;
+
+  // EDL — single source of truth for all cuts
+  // Each entry: { id, start, end, status:'keep'|'remove', type:'speech'|'silence'|'filler'|'repeated_take'|'manual_cut', reason, locked }
+  let edl = [];
+  let edlHistory = [];   // snapshots for undo/redo
+  let edlHistoryPtr = -1;
+
+  // Utterance groups for repeat detection (persist across recognition restarts)
+  let uttGroups = [];
+  let currentUtt = null;
+  let uttTimer   = null;
+
+  const FILLERS = new Set(['um','uh','like','you know','so','basically','literally',
+    'right','actually','honestly','kind of','sort of','i mean','you see']);
+
+  // EDL type → waveform color
+  const EDL_COLORS = {
+    speech:       'rgba(61,214,140,0.85)',
+    silence:      'rgba(255,160,50,0.80)',
+    filler:       'rgba(245,197,66,0.85)',
+    repeated_take:'rgba(252,92,92,0.85)',
+    manual_cut:   'rgba(92,144,252,0.85)',
+  };
+
+  // ── UPLOAD ─────────────────────────────────────────────────────────
+  function handleFileSelect(input) {
+    if (input.files && input.files[0]) startUpload(input.files[0]);
+  }
+  function loadVideoFromInput(input) {
+    if (input.files && input.files[0]) loadVideoIntoEditor(input.files[0]);
+  }
+  function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('uploadZone').style.borderColor = '';
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('video/')) startUpload(file);
+  }
+  function startUpload(file) {
+    document.getElementById('uploadZoneContent').innerHTML = `<div style="font-size:13px;color:var(--muted);">🎬 ${file.name}</div>`;
+    const progress = document.getElementById('uploadProgress');
+    const bar = document.getElementById('uploadBar');
+    const pct = document.getElementById('uploadPct');
+    const status = document.getElementById('uploadStatus');
+    document.getElementById('uploadFileName').textContent = file.name;
+    progress.style.display = 'block';
+    let val = 0;
+    const iv = setInterval(() => {
+      val += Math.random() * 12 + 4;
+      if (val >= 100) {
+        val = 100; clearInterval(iv);
+        bar.style.width = '100%'; pct.textContent = '100%';
+        status.textContent = '✅ Upload complete — sending to editor...';
+        status.style.color = 'var(--green)';
+        setTimeout(() => {
+          closeModalBtn();
+          showPage('editor', document.querySelector('[onclick*=editor]'));
+          loadVideoIntoEditor(file);
+        }, 800);
+        return;
+      }
+      bar.style.width = val + '%';
+      pct.textContent = Math.floor(val) + '%';
+    }, 180);
+  }
+
+  // ── VIDEO LOADER ────────────────────────────────────────────────────
+  function loadVideoIntoEditor(file) {
+    currentFile = file;
+    edl = []; edlHistory = []; edlHistoryPtr = -1;
+    uttGroups = []; currentUtt = null;
+
+    const video = document.getElementById('editorVideo');
+    if (video._blobUrl) URL.revokeObjectURL(video._blobUrl);
+    const url = URL.createObjectURL(file);
+    video._blobUrl = url;
+    video.src = url;
+    video.style.display = 'block';
+    document.getElementById('editorEmptyState').style.display = 'none';
+    document.getElementById('videoOverlay').style.display = 'block';
+    const title = file.name.replace(/\.[^.]+$/, '');
+    document.getElementById('videoTitleBar').textContent = title;
+    document.getElementById('editorProjectTitle').textContent = title;
+
+    video.onloadedmetadata = () => {
+      document.getElementById('durationLabel').textContent = formatTime(video.duration);
+      sizeWaveformCanvas();
+      runAutoEdit();
+    };
+
+    video.ontimeupdate = () => {
+      if (!video.duration) return;
+      // Skip any remove segments during playback
+      const t = video.currentTime;
+      for (const seg of edl) {
+        if (seg.status === 'remove' && !seg.locked && t >= seg.start && t < seg.end) {
+          video.currentTime = seg.end;
+          return;
+        }
+      }
+      const ratio = t / video.duration;
+      document.getElementById('playheadFill').style.width = (ratio * 100) + '%';
+      document.getElementById('currentTimeLabel').textContent = formatTime(t);
+      drawEdlWaveform(); // redraws playhead position
+    };
+
+    video.onended = () => {
+      document.getElementById('playPauseBtn').textContent = '▶';
+      stopRecognition();
+    };
+  }
+
+  // ── PLAYBACK ────────────────────────────────────────────────────────
+  function togglePlay() {
+    const video = document.getElementById('editorVideo');
+    if (!video.src) return;
+    if (video.paused) {
+      video.play();
+      document.getElementById('playPauseBtn').textContent = '⏸';
+      startRecognition();
+    } else {
+      video.pause();
+      document.getElementById('playPauseBtn').textContent = '▶';
+      stopRecognition();
+    }
+  }
+
+  function seekVideo(e) {
+    const video = document.getElementById('editorVideo');
+    if (!video.duration) return;
+    const bar = document.getElementById('playheadEl');
+    const rect = bar.getBoundingClientRect();
+    video.currentTime = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * video.duration;
+  }
+
+  function seekFromWaveform(e) {
+    const video = document.getElementById('editorVideo');
+    if (!video || !video.duration) return;
+    const canvas = document.getElementById('waveformCanvas');
+    const rect = canvas.getBoundingClientRect();
+    video.currentTime = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * video.duration;
+  }
+
+  function formatTime(s) {
+    if (!isFinite(s)) return '0:00';
+    return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  }
+
+  // ── AUDIO ANALYSIS ──────────────────────────────────────────────────
+  async function analyzeAudio(file) {
+    const arrayBuffer = await file.arrayBuffer();
+    const audioCtx = new AudioContext();
+    let audioBuffer;
+    try { audioBuffer = await audioCtx.decodeAudioData(arrayBuffer); }
+    catch(e) { await audioCtx.close(); return []; }
+    await audioCtx.close();
+
+    const data = audioBuffer.getChannelData(0);
+    const sampleRate = audioBuffer.sampleRate;
+    audioDuration = audioBuffer.duration;
+
+    const canvas = document.getElementById('waveformCanvas');
+    const cols = canvas.width || 800;
+    waveformAmplitudes = [];
+    const samplesPerCol = Math.floor(data.length / cols);
+    for (let i = 0; i < cols; i++) {
+      let peak = 0;
+      const s = i * samplesPerCol;
+      const end = Math.min(s + samplesPerCol, data.length);
+      for (let j = s; j < end; j++) peak = Math.max(peak, Math.abs(data[j]));
+      waveformAmplitudes.push(peak);
+    }
+
+    // Silence detection: -40dB, 400ms minimum
+    const threshold = 0.01;
+    const winSamples = Math.floor(sampleRate * 0.05);
+    const minSilSamples = Math.floor(sampleRate * 0.4);
+    const segs = [];
+    let silStart = null;
+    for (let i = 0; i < data.length; i += winSamples) {
+      const end = Math.min(i + winSamples, data.length);
+      let rms = 0;
+      for (let j = i; j < end; j++) rms += data[j] * data[j];
+      rms = Math.sqrt(rms / (end - i));
+      const t = i / sampleRate;
+      if (rms < threshold) {
+        if (silStart === null) silStart = t;
+      } else {
+        if (silStart !== null) {
+          if ((t - silStart) * sampleRate >= minSilSamples) segs.push({ start: silStart, end: t });
+          silStart = null;
+        }
+      }
+    }
+    if (silStart !== null) {
+      const t = data.length / sampleRate;
+      if ((t - silStart) * sampleRate >= minSilSamples) segs.push({ start: silStart, end: t });
+    }
+    return segs;
+  }
+
+  // ── EDL MANAGEMENT ──────────────────────────────────────────────────
+  function buildEdlFromSilences(silenceSegs, duration) {
+    const result = [];
+    let cursor = 0, id = 0;
+    for (const seg of silenceSegs) {
+      if (seg.start > cursor + 0.01) {
+        result.push({ id: id++, start: cursor, end: seg.start, status: 'keep', type: 'speech', reason: null, locked: false });
+      }
+      result.push({ id: id++, start: seg.start, end: seg.end, status: 'remove', type: 'silence',
+        reason: `Silence (${Math.round((seg.end - seg.start) * 1000)}ms)`, locked: false });
+      cursor = seg.end;
+    }
+    if (cursor < duration - 0.01) {
+      result.push({ id: id++, start: cursor, end: duration, status: 'keep', type: 'speech', reason: null, locked: false });
+    }
+    return result;
+  }
+
+  function insertEdlSegment(start, end, type, reason) {
+    // Split existing segments and insert a remove zone
+    pushHistory(`Mark ${type} ${formatTime(start)}–${formatTime(end)}`);
+    const newEdl = [];
+    let id = 0;
+    for (const seg of edl) {
+      if (seg.end <= start || seg.start >= end) {
+        newEdl.push({ ...seg, id: id++ });
+        continue;
+      }
+      if (seg.locked) { newEdl.push({ ...seg, id: id++ }); continue; }
+      if (seg.start < start) newEdl.push({ ...seg, id: id++, end: start });
+      newEdl.push({ id: id++, start: Math.max(seg.start, start), end: Math.min(seg.end, end),
+        status: 'remove', type, reason, locked: false });
+      if (seg.end > end) newEdl.push({ ...seg, id: id++, start: end });
+    }
+    edl = newEdl;
+    updateUndoRedoBtns();
+    drawEdlWaveform();
+    updateEdlStats();
+  }
+
+  function pushHistory(action) {
+    edlHistory = edlHistory.slice(0, edlHistoryPtr + 1);
+    edlHistory.push({ edl: JSON.parse(JSON.stringify(edl)), action });
+    edlHistoryPtr = edlHistory.length - 1;
+    updateUndoRedoBtns();
+  }
+
+  function undoEdit() {
+    if (edlHistoryPtr <= 0) return;
+    edlHistoryPtr--;
+    edl = JSON.parse(JSON.stringify(edlHistory[edlHistoryPtr].edl));
+    drawEdlWaveform(); updateEdlStats(); updateUndoRedoBtns();
+  }
+
+  function redoEdit() {
+    if (edlHistoryPtr >= edlHistory.length - 1) return;
+    edlHistoryPtr++;
+    edl = JSON.parse(JSON.stringify(edlHistory[edlHistoryPtr].edl));
+    drawEdlWaveform(); updateEdlStats(); updateUndoRedoBtns();
+  }
+
+  function updateUndoRedoBtns() {
+    document.getElementById('undoBtn').style.opacity = edlHistoryPtr > 0 ? '1' : '0.35';
+    document.getElementById('redoBtn').style.opacity = edlHistoryPtr < edlHistory.length - 1 ? '1' : '0.35';
+  }
+
+  function resetEdl() {
+    if (!confirm('Reset all edits? This restores the original auto-edit cuts.')) return;
+    edlHistoryPtr = 0;
+    edl = JSON.parse(JSON.stringify(edlHistory[0]?.edl || []));
+    drawEdlWaveform(); updateEdlStats(); updateUndoRedoBtns();
+  }
+
+  function addManualCut() {
+    const video = document.getElementById('editorVideo');
+    if (!video || !video.duration) return;
+    const t = video.currentTime;
+    insertEdlSegment(Math.max(0, t - 0.1), Math.min(video.duration, t + 0.1), 'manual_cut', 'Manual cut');
+  }
+
+  function restoreAllCuts() {
+    pushHistory('Restore all cuts');
+    edl = edl.map(seg => seg.locked ? seg : { ...seg, status: 'keep' });
+    drawEdlWaveform(); updateEdlStats();
+  }
+
+  function exportEdl() {
+    const kept = edl.filter(s => s.status === 'keep');
+    const removed = edl.filter(s => s.status === 'remove');
+    const savedSecs = removed.reduce((sum, s) => sum + (s.end - s.start), 0);
+    alert(`EDL Summary:\n✅ ${kept.length} kept segments\n✂️ ${removed.length} removed segments\n⏱ ${savedSecs.toFixed(1)}s removed\n\nIn production this would trigger FFmpeg to render the final video.`);
+  }
+
+  function updateEdlStats() {
+    const kept = edl.filter(s => s.status === 'keep').reduce((sum, s) => sum + (s.end - s.start), 0);
+    const removed = edl.filter(s => s.status === 'remove').reduce((sum, s) => sum + (s.end - s.start), 0);
+    const cuts = edl.filter(s => s.status === 'remove').length;
+    document.getElementById('edlStats').textContent = `${cuts} cuts · ${formatTime(removed)} removed · ${formatTime(kept)} kept`;
+  }
+
+  // ── WAVEFORM CANVAS ──────────────────────────────────────────────────
+  function sizeWaveformCanvas() {
+    const canvas = document.getElementById('waveformCanvas');
+    const rect = canvas.getBoundingClientRect();
+    canvas.width  = Math.round(rect.width  * (window.devicePixelRatio || 1));
+    canvas.height = Math.round(rect.height * (window.devicePixelRatio || 1));
+  }
+
+  function drawEdlWaveform() {
+    const canvas = document.getElementById('waveformCanvas');
+    if (!canvas.width || !audioDuration) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    const mid = h / 2;
+
+    for (let col = 0; col < w; col++) {
+      const amp = waveformAmplitudes[col] || 0;
+      const barH = Math.max(2, amp * h * 0.88);
+      const t = (col / w) * audioDuration;
+      const seg = edl.find(s => t >= s.start && t < s.end);
+      let color = EDL_COLORS.speech;
+      if (seg && seg.status === 'remove') color = EDL_COLORS[seg.type] || 'rgba(150,150,150,0.6)';
+      ctx.fillStyle = color;
+      ctx.fillRect(col, mid - barH / 2, 1, barH);
+      // Dim removed segments slightly
+      if (seg && seg.status === 'remove') {
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.fillRect(col, 0, 1, h);
+      }
+    }
+
+    // Segment boundary lines
+    for (const seg of edl) {
+      if (seg.start > 0) {
+        const x = Math.round((seg.start / audioDuration) * w);
+        ctx.fillStyle = 'rgba(255,255,255,0.15)';
+        ctx.fillRect(x, 0, 1, h);
+      }
+    }
+
+    // Playhead
+    const video = document.getElementById('editorVideo');
+    if (video && video.duration) {
+      const px = Math.round((video.currentTime / video.duration) * w);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(px - 1, 0, 2, h);
+    }
+  }
+
+  // Waveform tooltip on hover
+  function waveformHover(e) {
+    if (!audioDuration) return;
+    const canvas = document.getElementById('waveformCanvas');
+    const tooltip = document.getElementById('waveformTooltip');
+    const rect = canvas.getBoundingClientRect();
+    const ratio = (e.clientX - rect.left) / rect.width;
+    const t = ratio * audioDuration;
+    const seg = edl.find(s => t >= s.start && t < s.end);
+    if (!seg) { tooltip.style.display = 'none'; return; }
+
+    const labels = { speech:'Keep', silence:'Silence removed', filler:'Filler word', repeated_take:'Repeated take', manual_cut:'Manual cut' };
+    const label = labels[seg.type] || seg.type;
+    tooltip.textContent = seg.status === 'remove' ? `✂️ ${label}${seg.reason ? ' — ' + seg.reason : ''}` : `✅ ${label} · ${formatTime(seg.start)}–${formatTime(seg.end)}`;
+    tooltip.style.display = 'block';
+    tooltip.style.left = (e.clientX - rect.left) + 'px';
+  }
+
+  function hideWaveformTooltip() {
+    document.getElementById('waveformTooltip').style.display = 'none';
+  }
+
+  // ── AUTO-EDIT ────────────────────────────────────────────────────────
+  async function runAutoEdit() {
+    const overlay = document.getElementById('autoEditOverlay');
+    overlay.style.display = 'flex';
+    const video = document.getElementById('editorVideo');
+    if (video && !video.paused) { video.pause(); document.getElementById('playPauseBtn').textContent = '▶'; }
+    stopRecognition();
+
+    const setStep = (label, pct) => {
+      document.getElementById('autoEditStepText').textContent = label;
+      document.getElementById('autoEditBar').style.width = pct + '%';
+      document.getElementById('autoEditPct').textContent = pct + '%';
+    };
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+
+    if (!currentFile) {
+      for (const [l, p] of [['Demo mode...',30],['Done!',100]]) { setStep(l,p); await wait(700); }
+      overlay.style.display = 'none'; return;
+    }
+
+    setStep('Reading audio data...', 8);
+    sizeWaveformCanvas();
+    await wait(200);
+
+    setStep('Detecting silences...', 22);
+    const silenceSegs = await analyzeAudio(currentFile);
+
+    // Build initial EDL from silences
+    edl = buildEdlFromSilences(silenceSegs, audioDuration);
+    pushHistory('Initial auto-edit');
+
+    // Animate each cut appearing in real time
+    const removeSegs = edl.filter(s => s.status === 'remove');
+    setStep(`Marking ${removeSegs.length} silence cuts in real time...`, 38);
+
+    // Draw waveform progressively — reveal remove segments one by one
+    const revealedIds = new Set();
+    for (const seg of removeSegs) {
+      revealedIds.add(seg.id);
+      // Temporarily draw only revealed removes
+      drawEdlWaveformPartial(revealedIds);
+      await wait(Math.max(60, Math.min(350, 1600 / Math.max(removeSegs.length, 1))));
+    }
+
+    setStep('Detecting filler words...', 62);
+    await wait(500);
+
+    setStep('Building transcript...', 78);
+    setupTranscriptPanel();
+    await wait(400);
+
+    setStep('Assembling clean cut...', 92);
+    await wait(400);
+
+    const cutCount = edl.filter(s => s.status === 'remove').length;
+    setStep(`Done! ${cutCount} cuts applied`, 100);
+    await wait(600);
+    overlay.style.display = 'none';
+    drawEdlWaveform();
+    updateEdlStats();
+  }
+
+  function drawEdlWaveformPartial(revealedRemoveIds) {
+    const canvas = document.getElementById('waveformCanvas');
+    if (!canvas.width || !audioDuration) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    const mid = h / 2;
+    for (let col = 0; col < w; col++) {
+      const amp = waveformAmplitudes[col] || 0;
+      const barH = Math.max(2, amp * h * 0.88);
+      const t = (col / w) * audioDuration;
+      const seg = edl.find(s => t >= s.start && t < s.end);
+      let color = EDL_COLORS.speech;
+      if (seg && seg.status === 'remove' && revealedRemoveIds.has(seg.id)) {
+        color = EDL_COLORS[seg.type] || 'rgba(150,150,150,0.6)';
+        ctx.fillStyle = color;
+        ctx.fillRect(col, mid - barH / 2, 1, barH);
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.fillRect(col, 0, 1, h);
+      } else {
+        ctx.fillStyle = seg && seg.status === 'remove' ? 'rgba(61,214,140,0.3)' : color;
+        ctx.fillRect(col, mid - barH / 2, 1, barH);
+      }
+    }
+  }
+
+  // ── TRANSCRIPT FILTER ────────────────────────────────────────────────
+  let currentFilter = 'all';
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyTranscriptFilter(filter);
+  }
+
+  function applyTranscriptFilter(filter) {
+    currentFilter = filter;
+    document.querySelectorAll('.sentence').forEach(el => {
+      const isRemove = el.classList.contains('remove');
+      if (filter === 'all') el.style.display = '';
+      else if (filter === 'remove') el.style.display = isRemove ? '' : 'none';
+      else if (filter === 'keep') el.style.display = isRemove ? 'none' : '';
+    });
+  }
+
+  function setupTranscriptPanel() {
+    const el = document.getElementById('transcriptEl');
+    uttGroups = [];
+    currentUtt = null;
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      el.innerHTML = '<div style="color:var(--muted);font-size:13px;">Live transcription requires Chrome.<br><br>Press ▶ play — words appear here as you speak. Repeated takes are struck through in red. Clean preview updates below.</div>';
+      return;
+    }
+    el.innerHTML = '<div style="color:var(--muted);font-size:13px;">▶ Press play — transcript builds in real time.<br><br>Repeated takes → struck through in red, last take kept.<br>Fillers → struck through in yellow.<br>Click any sentence to toggle it.</div>';
+  }
+
+  function updateTranscriptStats() {
+    const sentences = document.querySelectorAll('.sentence');
+    const removed = document.querySelectorAll('.sentence.remove');
+    document.getElementById('transcriptStats').textContent = `${sentences.length} sentences · ${removed.length} removed`;
+  }
+
+  // ── FUZZY MATCHING ───────────────────────────────────────────────────
+  function levenshteinDist(a, b) {
+    const m = a.length, n = b.length;
+    let prev = Array.from({length: n + 1}, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      const curr = [i];
+      for (let j = 1; j <= n; j++) {
+        curr[j] = a[i-1] === b[j-1] ? prev[j-1] : 1 + Math.min(prev[j], curr[j-1], prev[j-1]);
+      }
+      prev = curr;
+    }
+    return prev[n];
+  }
+
+  function tokenize(s) {
+    return s.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim().split(/\s+/).filter(Boolean);
+  }
+
+  function tokenSortRatio(a, b) {
+    const na = tokenize(a).sort().join(' '), nb = tokenize(b).sort().join(' ');
+    if (!na || !nb) return 0;
+    return 1 - levenshteinDist(na, nb) / Math.max(na.length, nb.length);
+  }
+
+  function partialRatio(a, b) {
+    const ta = tokenize(a), tb = tokenize(b);
+    const [shorter, longer] = ta.length <= tb.length ? [ta, tb] : [tb, ta];
+    if (shorter.length < 3) return 0;
+    let best = 0;
+    for (let i = 0; i <= longer.length - shorter.length; i++) {
+      const score = tokenSortRatio(shorter.join(' '), longer.slice(i, i + shorter.length).join(' '));
+      if (score > best) best = score;
+    }
+    return best;
+  }
+
+  function isSameLine(a, b) {
+    if (Math.min(tokenize(a).length, tokenize(b).length) < 3) return false;
+    return partialRatio(a, b) >= 0.80 || tokenSortRatio(a, b) >= 0.80;
+  }
+
+  // ── TAKE GROUP DETECTION (global, post-processing) ───────────────────
+  // Mirrors the Python detect_repeated_takes() in the build guide.
+  // Runs on the full uttGroups array every time a new utterance seals.
+  function assignTakeGroups() {
+    const THRESHOLD = 0.80;
+    const MIN_WORDS  = 4;
+
+    // Reset all assignments
+    for (const u of uttGroups) { u.takeGroup = null; u.takeLabel = null; u.takeStatus = null; }
+
+    const groupMap = new Map(); // index → groupId
+    let nextGroupId = 0;
+
+    for (let i = 0; i < uttGroups.length; i++) {
+      if (tokenize(uttGroups[i].text).length < MIN_WORDS) continue;
+      for (let j = i + 1; j < uttGroups.length; j++) {
+        if (tokenize(uttGroups[j].text).length < MIN_WORDS) continue;
+        const score = isSimilarityScore(uttGroups[i].text, uttGroups[j].text);
+        if (score >= THRESHOLD) {
+          const gi = groupMap.get(i);
+          if (gi !== undefined) {
+            groupMap.set(j, gi); // extend existing group
+          } else {
+            groupMap.set(i, nextGroupId);
+            groupMap.set(j, nextGroupId);
+            nextGroupId++;
+          }
+        }
+      }
+    }
+
+    // Stamp each utterance with its group
+    for (let i = 0; i < uttGroups.length; i++) {
+      uttGroups[i].takeGroup = groupMap.has(i) ? groupMap.get(i) : null;
+    }
+
+    // Within each group: keep ONLY the LAST — remove all prior
+    const groups = new Map();
+    for (let i = 0; i < uttGroups.length; i++) {
+      const g = uttGroups[i].takeGroup;
+      if (g !== null) { if (!groups.has(g)) groups.set(g, []); groups.get(g).push(i); }
+    }
+
+    for (const [, indices] of groups) {
+      const total = indices.length;
+      const lastIdx = indices[indices.length - 1];
+      for (let r = 0; r < indices.length; r++) {
+        const utt = uttGroups[indices[r]];
+        utt.takeLabel  = `take ${r + 1} of ${total}`;
+        utt.takeStatus = (indices[r] === lastIdx) ? 'keep' : 'remove';
+      }
+    }
+  }
+
+  // ── SEAL UTTERANCE ────────────────────────────────────────────────────
+  function sealCurrentUtterance() {
+    if (!currentUtt || !currentUtt.text.trim()) return;
+    uttGroups.push({ ...currentUtt, takeGroup: null, takeLabel: null, takeStatus: null });
+    currentUtt = null;
+
+    assignTakeGroups();
+    renderTranscript();
+    rebuildEdlFromTakes();
+    updateCleanPreview();
+    updateTranscriptStats();
+  }
+
+  // ── TRANSCRIPT RENDERER ───────────────────────────────────────────────
+  // Rebuilds transcript DOM from uttGroups (Descript-style: data → view).
+  function renderTranscript() {
+    const el = document.getElementById('transcriptEl');
+    // Remove all existing sentence elements
+    el.querySelectorAll('.sentence').forEach(s => s.remove());
+
+    const interimNode = el.querySelector('.interim-utt');
+
+    for (let idx = 0; idx < uttGroups.length; idx++) {
+      const sentEl = makeSentenceEl(uttGroups[idx], idx);
+      if (interimNode) el.insertBefore(sentEl, interimNode);
+      else             el.appendChild(sentEl);
+    }
+
+    // Show pending (in-progress) utterance
+    let pending = el.querySelector('.pending-utt');
+    if (currentUtt && currentUtt.text) {
+      if (!pending) {
+        pending = document.createElement('div');
+        pending.className = 'sentence keep pending-utt';
+        pending.style.opacity = '0.5';
+        el.appendChild(pending);
+      }
+      const wd = pending.querySelector('.sentence-words') || document.createElement('div');
+      wd.className = 'sentence-words';
+      wd.textContent = currentUtt.text;
+      if (!pending.contains(wd)) pending.appendChild(wd);
+    } else if (pending) {
+      pending.remove();
+    }
+
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function makeSentenceEl(utt, idx) {
+    const isRemoved = utt.takeStatus === 'remove';
+    const el = document.createElement('div');
+    el.className = 'sentence ' + (isRemoved ? 'remove' : 'keep');
+
+    // Words
+    const wordsDiv = document.createElement('div');
+    wordsDiv.className = 'sentence-words';
+    (utt.words || []).forEach(w => {
+      const span = document.createElement('span');
+      if (isRemoved)     span.className = 'word repeat-take';
+      else if (w.isFiller) span.className = 'word filler';
+      else               span.className = 'word';
+      span.textContent = w.text + ' ';
+      wordsDiv.appendChild(span);
+    });
+    el.appendChild(wordsDiv);
+
+    // Meta row: timestamp · badge · reason
+    const meta = document.createElement('div');
+    meta.className = 'sentence-meta';
+
+    if (utt.startTime != null) {
+      const ts = document.createElement('span');
+      ts.className = 'sentence-ts';
+      ts.textContent = formatTime(utt.startTime);
+      meta.appendChild(ts);
+    }
+
+    const badge = document.createElement('span');
+    if (utt.takeLabel) {
+      badge.className = 'sentence-badge ' + (isRemoved ? 'repeat' : 'keep');
+      badge.textContent = isRemoved ? `✕ ${utt.takeLabel}` : `✓ ${utt.takeLabel}`;
+    } else {
+      badge.className = 'sentence-badge keep';
+      badge.textContent = 'keep';
+    }
+    meta.appendChild(badge);
+
+    const reason = document.createElement('span');
+    reason.className = 'sentence-reason';
+    if (isRemoved) reason.textContent = '— keeping last take';
+    meta.appendChild(reason);
+
+    el.appendChild(meta);
+
+    el.onclick = () => toggleSentenceByIndex(idx);
+    return el;
+  }
+
+  // ── CLEAN PREVIEW ─────────────────────────────────────────────────────
+  function updateCleanPreview() {
+    const panel = document.getElementById('cleanPreview');
+    const textEl = document.getElementById('cleanPreviewText');
+    if (!panel || !textEl) return;
+
+    const clean = uttGroups
+      .filter(u => u.takeStatus !== 'remove')
+      .map(u => (u.words || []).filter(w => !w.isFiller).map(w => w.text).join(' '))
+      .join(' ')
+      .trim();
+
+    if (clean) {
+      panel.style.display = 'block';
+      textEl.textContent = clean;
+    } else {
+      panel.style.display = 'none';
+    }
+  }
+
+  // ── EDL REBUILD FROM TAKES ────────────────────────────────────────────
+  // Restores any previously marked repeated_take segments back to speech,
+  // then re-marks based on current take group assignments.
+  function rebuildEdlFromTakes() {
+    for (const seg of edl) {
+      if (seg.type === 'repeated_take' && !seg.locked) {
+        seg.status = 'keep'; seg.type = 'speech'; seg.reason = null;
+      }
+    }
+    for (const utt of uttGroups) {
+      if (utt.takeStatus === 'remove' && utt.startTime != null) {
+        markNearestSpeechAsRepeat(utt.startTime, utt.endTime);
+      }
+    }
+    drawEdlWaveform();
+    updateEdlStats();
+  }
+
+  // Mark existing silence-detected speech segments overlapping the given range as repeated_take.
+  // 1.5s margin compensates for Web Speech API timing lag.
+  function markNearestSpeechAsRepeat(approxStart, approxEnd) {
+    const MARGIN = 1.5;
+    let changed = false;
+    for (const seg of edl) {
+      if (seg.status !== 'keep' || seg.type !== 'speech' || seg.locked) continue;
+      if (seg.start < approxEnd + MARGIN && seg.end > approxStart - MARGIN) {
+        seg.status = 'remove'; seg.type = 'repeated_take'; seg.reason = 'Repeated take — keeping last';
+        changed = true;
+      }
+    }
+    if (changed) { drawEdlWaveform(); updateEdlStats(); }
+  }
+
+  // ── MANUAL SENTENCE TOGGLE ────────────────────────────────────────────
+  function toggleSentenceByIndex(idx) {
+    const utt = uttGroups[idx];
+    if (!utt) return;
+    // Flip: if currently removed → force keep; if currently kept → force remove
+    if (utt.takeStatus === 'remove') {
+      utt.takeStatus = 'keep';
+    } else {
+      utt.takeStatus = 'remove';
+    }
+    // Clear take group so this becomes a manual override (won't be overwritten by re-analysis)
+    utt.takeGroup = null; utt.takeLabel = null;
+    renderTranscript();
+    rebuildEdlFromTakes();
+    updateCleanPreview();
+    updateTranscriptStats();
+  }
+
+  function isSimilarityScore(a, b) {
+    return Math.max(tokenSortRatio(a, b), partialRatio(a, b));
+  }
+
+  // Insert into EDL without pushing new history (used for manual word-level cuts)
+  function insertEdlSegmentSilent(start, end, type, reason) {
+    const newEdl = [];
+    let id = 0;
+    for (const seg of edl) {
+      if (seg.end <= start || seg.start >= end || seg.locked) { newEdl.push({ ...seg, id: id++ }); continue; }
+      if (seg.start < start) newEdl.push({ ...seg, id: id++, end: start });
+      newEdl.push({ id: id++, start: Math.max(seg.start, start), end: Math.min(seg.end, end), status: 'remove', type, reason, locked: false });
+      if (seg.end > end) newEdl.push({ ...seg, id: id++, start: end });
+    }
+    edl = newEdl;
+    drawEdlWaveform();
+    updateEdlStats();
+  }
+
+  // ── TRANSCRIPTION ─────────────────────────────────────────────────────
+  function startRecognition() {
+    const transcriptEl = document.getElementById('transcriptEl');
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec || !currentFile) return;
+    stopRecognition();
+
+    recognition = new SpeechRec();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+
+    let interimEl = null;
+
+    recognition.onresult = (e) => {
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const result = e.results[i];
+        const text = result[0].transcript.trim();
+
+        if (result.isFinal) {
+          if (interimEl) { interimEl.remove(); interimEl = null; }
+          clearTimeout(uttTimer);
+
+          const video = document.getElementById('editorVideo');
+          const now = video ? video.currentTime : 0;
+
+          // Start a new utterance data object (no DOM yet — renderTranscript handles that)
+          if (!currentUtt) {
+            currentUtt = { text: '', words: [], startTime: now, endTime: now };
+          }
+
+          // Store words as data
+          text.split(/\s+/).filter(Boolean).forEach(w => {
+            const clean = w.toLowerCase().replace(/[.,!?']$/,'');
+            currentUtt.words.push({ text: w, isFiller: FILLERS.has(clean) });
+          });
+          currentUtt.text += (currentUtt.text ? ' ' : '') + text;
+          currentUtt.endTime = now;
+
+          // Re-render transcript (shows sealed takes + pending utterance in progress)
+          renderTranscript();
+          uttTimer = setTimeout(sealCurrentUtterance, 1200);
+
+        } else {
+          // Interim: faded italic preview below current utterance
+          if (!interimEl) {
+            interimEl = document.createElement('div');
+            interimEl.className = 'interim-utt';
+            interimEl.style.cssText = 'opacity:0.35;font-size:13px;padding:4px 12px;font-style:italic;color:var(--muted);';
+            transcriptEl.appendChild(interimEl);
+          }
+          interimEl.textContent = text;
+          transcriptEl.scrollTop = transcriptEl.scrollHeight;
+        }
+      }
+    };
+
+    recognition.onerror = (e) => {
+      if (e.error === 'not-allowed') {
+        transcriptEl.innerHTML = '<div style="color:var(--muted);font-size:13px;">Microphone access denied. Allow mic access and press play again.</div>';
+      }
+    };
+
+    recognition.onend = () => {
+      const video = document.getElementById('editorVideo');
+      if (currentFile && video && !video.paused) {
+        // Seal any open utterance before restarting so cross-restart takes are compared
+        clearTimeout(uttTimer);
+        sealCurrentUtterance();
+        try { recognition.start(); } catch(err) {}
+      }
+    };
+
+    try { recognition.start(); } catch(err) {}
+  }
+
+  function stopRecognition() {
+    clearTimeout(uttTimer);
+    sealCurrentUtterance();
+    if (recognition) { try { recognition.stop(); } catch(e) {} recognition = null; }
+  }
+
+
+  // ── KEYBOARD SHORTCUTS ────────────────────────────────────────────────
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !e.shiftKey) { e.preventDefault(); undoEdit(); }
+    if ((e.metaKey || e.ctrlKey) && e.key === 'z' && e.shiftKey)  { e.preventDefault(); redoEdit(); }
+    if (e.code === 'Space' && document.getElementById('page-editor').classList.contains('active')) {
+      e.preventDefault(); togglePlay();
+    }
+  });
+
+  // ── INIT ──────────────────────────────────────────────────────────────
+  sizeWaveformCanvas();
+  window.addEventListener('resize', () => { sizeWaveformCanvas(); drawEdlWaveform(); });
+</script>
+</body>
+</html>
